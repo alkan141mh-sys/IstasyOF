@@ -1,0 +1,26 @@
+İstasyOF hava istasyonu - baskı dosyaları
+
+3MF klasörü : 256 x 256 mm tablaya (Bambu A1, P1, X1) dizilmiş, baskı ayarları içinde.
+              220 mm tablada dilimleyicinin otomatik yerleştirmesini kullan; her parça tek başına sığar.
+STL klasörü : Her parça ayrı. Baskı servisine bunu ve aşağıdaki tabloyu gönder. Birim mm.
+STEP dosyası: Vidalar ve kartlar dahil bütün montaj. İncelemek ve düzenlemek içindir, basılmaz.
+
+Parça                      Adet  Malzeme  Duvar  Dolgu
+01 Konsol kabuğu            1    PETG     3      %20
+02 Konsol şasisi            1    PETG     3      %20
+03 Siper panjuru            7    ASA      3      %20
+04 Siper kapağı             1    ASA      4      %30
+05 Siper tabanı             1    ASA      3      %30
+06 Sensör oturağı           4    ASA      6      %100
+07 Sensör kuşağı            4    ASA      6      %100
+08 Kutu taşıyıcısı          1    ASA      4      %40
+09 Kol tapası               2    ASA      3      %30
+10 Direk tapası             1    ASA      3      %30
+
+Katman yüksekliği 0,2 mm. Destek gerekmez; parçalar dosyadaki yönleriyle basılmalı.
+Yaklaşık 260 g PETG ve 700 g ASA gerekir.
+Oturak ve kuşaklar yük taşır: %100 dolguyu düşürme, malzemeyi PLA ile değiştirme.
+STL dosyası ayar taşımaz, duvar ve dolguyu elle gir.
+
+BASMADAN ÖNCE: Ekran, kart, sensör ve direk ölçüleri varsayımdır. Gerçek parçaları ölç.
+Dış ünite direğe takılmadan önce tasarımı yetkili bir kişi incelemelidir.

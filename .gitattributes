@@ -1,0 +1,5 @@
+# Baskı ve derleme çıktıları: satır sonlarına dokunma
+*.step -text
+*.stl binary
+*.3mf binary
+*.bin binary
