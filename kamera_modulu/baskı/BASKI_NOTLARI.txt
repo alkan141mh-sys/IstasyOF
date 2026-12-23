@@ -1,0 +1,136 @@
+İstasyOF Göz (gökyüzü kamerası) - baskı dosyaları
+
+DURUM: Yalnız tasarımdır. Hiçbir parça basılmadı, hiçbir ölçü gerçek parçayla denenmedi. Yazılım "yazılım" klasöründedir.
+
+3MF klasörü : 256 x 256 mm tablaya (Bambu A1, P1, X1) dizilmiş tablalar, baskı ayarları içinde.
+              220 mm tablada dilimleyicinin otomatik yerleştirmesini kullan; her parça tek başına sığar.
+              En büyük parça gövdedir: 168 x 132 x 50 mm. Kenarlık (brim) için yer kalır.
+STL klasörü : Her parça ayrı, baskı yönünde. Birim mm.
+STEP dosyası: Vidalar, kartlar ve örnek direk dahil bütün montaj. İncelemek içindir, basılmaz.
+
+Parça                      Adet  Malzeme     Duvar  Dolgu   Yaklaşık gram
+01 Gövde                    1    ASA açık    9      %40     217
+02 Alt kapak                1    ASA açık    4      %20      51
+03 Direk ayağı              1    ASA açık    6      %100    141
+04 Silecek göbeği           1    ASA açık    5      %100      4
+05 Silecek kolu             1    ASA açık    4      %100      9
+06 Mil yakası               1    ASA açık    3      %100      2
+07 Kamera tablası           1    ASA SİYAH   3      %40       9
+08 Kamera kıskacı           1    ASA SİYAH   3      %100      2
+09 Kepçeli pervane          1    ASA turuncu 5      %100     33  (destekle)
+10 Pervane kolu             1    ASA açık    6      %100    177
+11 Lastik tutucu            1    ASA açık    4      %100      3
+12 Pervane kapağı           1    ASA turuncu 3      %100      2
+13 Pervane kolu alt tapası  1    ASA açık    3      %100      2
+
+Tablalar: 01 gövde + pervane kolu + göbek + pervane kolunun alt tapası (açık renk),
+          02 alt kapak + direk ayağı + silecek kolu + lastik tutucu + mil yakası (açık renk), 03 kamera tablası + kıskaç (SİYAH),
+          04 pervane + pervane kapağı (turuncu, destek açık).
+
+Katman yüksekliği 0,2 mm. Yalnız pervane (09) destek ister, öbürleri istemez. Parçalar dosyadaki yönleriyle basılmalı.
+Yaklaşık 645 g ASA gerekir (bunun yaklaşık 11 g'ı siyah, 35 g'ı turuncu), destek ayrıca.
+Dış parçalar için beyaz veya açık renk seç: koyu renk güneşte ısınır, plastik yumuşar.
+
+ASA İÇİN
+- Elindeki filament ASA olmalı. Kapalı kabinli yazıcı ister. Gövdeye (01), direk ayağına (03) ve pervane koluna (10) 5-8 mm kenarlık ekle.
+- Baskı bitince kabini açmadan soğumasını bekle. Kokulu duman çıkarır, odayı havalandır.
+- Gövde ters (tablası aşağıda), direk ayağı ve pervane kolu yan yatarak basılır. Bu yönleri değiştirme: bu ikisi dik basılırsa katmanlarından kırılabilir.
+- Direk ayağında ve pervane kolunda %100 dolguyu, gövdede 9 duvarı düşürme. PLA veya PETG kullanma.
+- STL dosyası ayar taşımaz, duvar ve dolguyu elle gir.
+- Pervane (09) TERS basılır: kapağın oturduğu düz üst yüzü tablada. Kepçelerin altına ve içine destek koy, kolay sökülen (ağaç) destek seç.
+  Dolgusu %100, duvarı 5 kalmalı. Hızlı dönen parça budur: katmanı ayrılmış, çatlamış veya delikli çıkmışsa kullanma, yeniden bas.
+- Kolların kepçeye ve göbeğe girdiği yerleri zımparayla inceltme; en çok zorlanan yer orasıdır.
+
+BASMADAN ÖNCE ÖLÇ
+Kamera modülü, ESP32-S3 kartı, servo, servo diski, çevirici, silecek lastiği, rulman, mıknatıs ve hall algılayıcı ölçüleri varsayımdır. Gerçek parçaları ölç.
+Kamera tablasındaki mercek deliği Ø9,6 mm, kamera cebi 10,5 x 10,5 mm'dir.
+
+TOPLAMA SIRASI
+1. İnsertler: 23 adet M3 insert sıcak havyayla: kapak 12, servo 4, kamera 3, kart 4.
+2. Koyu yüzey: Cam yuvasının iç yan duvarlarını mat siyah akrilik boya ile boya. Camın yapışacağı ayakları ve oluğu boyama.
+   Merceğin çevresini siyah basılan kamera tablası (07) karartır.
+3. Isıtıcı: 8 direnci, bakır folyo halkayı, sıcaklık algılayıcıyı (NTC) ve 72 °C termik sigortayı camın alt kenarına ısıya dayanıklı yapıştırıcıyla
+   yapıştır. Dirençlerin iç kenarı camın ortasından 20,5 mm'den yakın olmasın (mercek görür).
+   ISITICI HİÇBİR YERDE PLASTİĞE 3 MM'DEN YAKIN OLMASIN: dirençler dört köşe boşluğuna gelir, dört cam ayağının üstüne gelmez.
+   Tasarımda en dar aralık 3,05 mm'dir, yani pay yoktur. Bir direnç kaymışsa camı yapıştırmadan düzelt.
+   Termik sigorta dirençlerle SERİ bağlanır ve aynı folyoya değer. Köprüleme, sigortasız çalıştırma.
+4. Cam: Yuvayı izopropil alkolle sil. Dört ayağa 0,75 mm'lik ara parçalar koy, nötr kürlenen silikon sür (asetik, sirke kokulu olanı kullanma).
+   Camı üstten yerleştir; tablanın 0,75 mm üstünde kalmalı, çevresinde 1 mm silikon aralığı olmalı.
+   Çevreyi doldur, tablaya doğru küçük bir rampa ver: silecek bu rampadan camın üstüne çıkar. Köşe boşluklarında da silikonun kesintisiz olduğuna bak.
+   24 saat dokunma, 7 gün tam kürlenmeden silecek çalıştırma ve ısıtıcıyı açma.
+5. Pervane kolu (10), tezgâhta:
+   a) Hall algılayıcıyı (A3144E) 60 cm, üç damarlı, dış çapı 3-5 mm kablonun ucuna lehimle, bacakları makaronla ayır.
+      Önce kabloyu koldaki eğik kanaldan başın içine geçir. Algılayıcıyı başın içindeki dar yuvaya alttan it: YAZILI YÜZÜ YUKARI baksın.
+      Epoksiyle sabitle. Kanalı doldurma: su oradan akıp çıkar.
+   b) M5x40 cıvatayı puluyla alttan geçir, üstten bir M5 somunla kola sık (yaklaşık 2 Nm), dişli sabitleyici sür.
+   c) Alt tapayı (13) silikonla yapıştır. Ortasındaki 3 mm su deliği açık kalsın.
+   d) Küçük rakoru (PG7) kutunun yan duvarına, büyük rakorun (PG9) yanına tak. Karttan önce yap, somunu içeridedir.
+6. Pervane:
+   a) İki Ø5x3 mıknatısı göbeğin altındaki deliklere epoksiyle göm. İKİSİNİN DE GÜNEY KUTBU AŞAĞI (algılayıcıya) baksın, yüzleri dışarı taşmasın.
+      Yapıştırmadan dene: mıknatısı algılayıcının yazılı yüzüne yaklaştır, çıkış düşüyorsa yön doğrudur.
+   b) DENGE: alt rulmanı göbeğe alttan dibine kadar it (bilyeye değil dış bileziğe bas), sonra yatay bir M5 cıvatada serbest döndür. Hep aynı kepçe aşağıda duruyorsa ağırdır.
+      Karşı tarafın kepçe içine azar azar epoksi damlat, her konumda durana kadar yinele. Denge bozuksa hızlı rüzgârda titrer. Bu adımı atlama.
+   c) Sıra: göbeği alt rulmanla mile geçir. İki M5 somunu göbeğin üst deliğinden 8 mm lokmayla indir, dişli sabitleyici sür:
+      alttaki rulmana değsin ama ezmesin. Üst rulmanı üstten it, iç bileziği üstteki somuna otursun. En üste M5 fiberli somunu tak.
+   d) Fiberli somunu sıkarken pervaneyi elle çevir: rahat dönmeli, yukarı aşağı oynamamalı. Zorlanıyorsa somunu biraz gevşet.
+      Etek ile kolun başı arasında her yerde boşluk kalmalı (tasarımda yaklaşık 1,3 mm).
+   e) Kapağı (12) ince silikonla kapat. Rulmana silikon kaçırma.
+   f) Pervaneyi elle bir tur çevir, algılayıcı tam 2 darbe vermeli.
+7. Direk ayağı: Paslanmaz arka levhayı servo bölmesinin içine koy, 4 adet M5x30 bombe başlı cıvatayla ayağı bağla (yaklaşık 2 Nm).
+   Bunu servodan ÖNCE yap, sonra servo cıvata başlarını örter. Levhasız takma: duvar cıvata başlarının çevresinden kopabilir.
+8. Servo bölmesi: Yakayı (06) silikonla yerine koy, servoyu alttan 4 adet M3x8 ve pulla sık. Servo kablosunun geçtiği yarığı silikonla kapat.
+   Bu bölme ISLAK sayılır: altı deliklidir, içine kart koyma. Delikleri kapatma.
+9. Kamera: Modülü tablaya alttan tak, arkasına ince sünger koy, kıskacı (08) 3 vidayla kapat. Yükseklik M3 pulla ayarlanır (0,5 mm adım).
+   Mercek ile cam altı arası yaklaşık 11 mm olmalı.
+10. Kart: Bütün modüller tek delikli karta lehimlenir, kart dört vidayla parçalar aşağı bakacak biçimde asılır.
+    Pervane kablosunu küçük rakordan (PG7) içeri al, karta bağla, rakoru sık.
+11. Silecek: Servoyu park konumuna al, diski mile tak, kabı (04) yakanın üstüne indir, içine su itici gres koy. Yakaya değmemeli.
+    Silecek lastiğini 62 mm kes, lastik tutucunun (11) kanalına açık ucundan sür. İçteki uçtan yaklaşık 3 mm dışarı taşar, bu doğrudur.
+    Tutucuyu kolun (05) altına, kapalı ucu dışa gelecek biçimde yerleştir. Ortadaki delikten M3x25 cıvatayı geçir, fiberli somunu tak.
+    SOMUNU SIKMA: tutucu parmakla itince iki yana yaklaşık 2 derece rahatça sallanmalı. Takılıyorsa iç yüzleri hafifçe zımparala.
+    Sallanmayan tutucu lastiği cama eşit bastırmaz, camda su izi kalır.
+    Kolu menteşeye M3x20 cıvata ve fiberli somunla tak, serbest dönmeli. Yayı iki deliğe as: uçtaki kuvvet yaklaşık 1 N (100 g) olmalı, mutfak terazisiyle ölç.
+12. Alt kapak: 2 mm silikon kordonu kanala yatır (yaklaşık 52 cm, uçlarını silikonla birleştir). 12 adet M3x8 vidayı çaprazlama, ezmeden sık.
+    Nem alıcı torba kapağın içindeki yuvadadır, kapak açılınca değişir. Kuru bölmenin vidaları contanın dışındadır.
+    Kapak gövdeyi sertleştirir: cihaz kapaksız asılı bırakılmamalı.
+
+TAKARKEN
+- Yalnız DİK direğe (yuvarlak 25-60 mm veya kare 25-60 mm) iki paslanmaz kelepçeyle, ya da dik düz yüzeye dört adet 5 mm vidayla takılır.
+  Pervane kolu yalnız direğe takılır: kutu duvara vidalanırsa pervane için yakında ayrı bir direk gerekir.
+  Yatay boruya takma. Direğin ucu ayağın omzunun altında kalır, kutu direkten yukarıda durur.
+- İki kelepçe hem direk ayağını hem pervane kolunu birlikte sıkar: bant ayağın tünelinden geçer, direği ve kolu dolaşır, kolun sırtındaki sığ oluğa oturur.
+  Vida kolun sırtında kalsın, tornavida yandan girer. Kol, direğin kutuya bakmayan tarafına, ayakla aynı yüksekliğe gelir.
+- Takma sırası: önce iki halatı direğe bağla, sonra bantları ayağın tünellerinden geçir, ayağı direğe daya, kolu karşısına koy, bantları kapat.
+  İki kişiyle tak. İki kelepçeyi dönüşümlü, bant kolu kıpırdatmayacak kadar sık; plastik eziliyorsa dur.
+- Kelepçe boyu (bant ayağı ve kolu da sardığı için borudan çok büyüktür):
+  yuvarlak 25-48 mm: 60-80 mm kelepçe    yuvarlak 50-60 mm: 70-90 mm kelepçe
+  kare 25-40 mm    : 60-80 mm kelepçe    kare 50 mm       : 80-100 mm kelepçe    kare 60 mm: 90-110 mm kelepçe
+  Bant eni en çok 12 mm olsun.
+- Emniyet halatını kutuyu asmadan ÖNCE bağla: bir ucu gövdedeki M4 halka somuna, öbür ucu direğe veya binaya. Ayağa veya kelepçeye bağlama.
+- Pervane kolunun halatı AYRIDIR: 2 mm paslanmaz halatı (yaklaşık 40 cm) kolun alt ucundaki delikten geçir, direğe dola, 2 halat kelepçesiyle kapat.
+  Halat olmadan kullanma. Boşluğunu kısa tut. Halka somuna dişli sabitleyici sür, içte ve dışta geniş pul olsun.
+- İki kablo da rakordan aşağı sarkan bir damla kıvrımıyla girsin.
+- Pervane göz ve el hizasında kalmasın: geçilen yerin üstünde, en az 2,2 m yüksekte olsun. Dönerken elleme.
+- Halatlar kutuyu ve kolu tutar, kopan bir kepçeyi tutmaz. Altında insanların durduğu yere takma.
+- Pervanenin çevresi açık olsun. Duvar dibinde veya saçak altında rüzgâr az görünür. Kepçeler kutunun üstünden yaklaşık 39 mm yukarıda, kenarından yaklaşık 70 mm uzaktadır; kutunun etkisi azalır ama sıfır olmaz.
+- Kutuya basma, asılma, merdiven dayama. En zayıf yer uzak köşedir.
+- Kelepçeleri, cıvataları, halatı, pervaneyi ve silikonu ilk hafta, sonra altı ayda bir ve her fırtınadan sonra kontrol et.
+
+PERVANE BAKIMI
+- Kontrolde pervaneyi elle çevir: sürtme, tıkırtı, boşluk veya kollarda beyazlaşma ve çatlak varsa sök, yenisini tak.
+- Güneş plastiği yıpratır: pervaneyi yılda bir yenile. Buz tutmuşsa döndürmeye zorlama.
+- Pervane uyarı seviyesi içindir, ölçü aleti değildir. Hız katsayısı tahmindir, arabayla veya başka bir ölçerle karşılaştırılmadan güvenilmez.
+- Kolun doğal titreşimi hesapla yaklaşık 80-110 Hz çıkar, gerçekte daha düşük olabilir. Pervane kuvvetli rüzgârda bu devirlerden geçer, titreşebilir. İlk rüzgârlı günde izle; belirgin titreşim varsa sök, dengesini yeniden yap.
+
+ISITICI VE SİLECEK GÜVENLİĞİ
+- 12 V, yaklaşık 3,8 W. Sürekli açık kalırsa cam kenarı havadan yaklaşık 57 °C daha sıcak olabilir (hesap). Cam elle dokununca yakabilir.
+- 2 A sigorta ve termik sigorta takılmadan enerji verme.
+- Cam donmuşken sileceği zorlama: önce ısıt, sonra sil. Bakımdan önce enerjiyi kes; kol kendiliğinden dönebilir.
+
+DAYANIM (bilgisayar tahmini, basılmış parça denenmedi)
+- Pervane 160 km/sa rüzgâr devrinde hedefi geçti. Pervane kolu 30 N'luk (3 kg) itmede hedefi geçti: yandan 4,7, geriye 3,9, aşağı 6,9 (hedef 3).
+  160 km/sa fırtınada kola gelen kuvvet yaklaşık 10 N'dur; titreşim payıyla 4,6.
+- Kelepçelerin tutuşu yalnız elle hesaplandı: her bantta en az 400 N gergi varsayıldı.
+- En zayıf yer kutunun uzak köşesidir: 50 N'da (5 kg) hedef 3 yerine kapak takılıyken 2,5, kapaksız 2,1.
+  Pervaneye, koluna ve kutuya asılma, onlardan tutup taşıma.
+Asılmadan önce tasarımı yetkili bir kişi incelemelidir. Parça düşerse aşağıdaki insanlara zarar verebilir.
