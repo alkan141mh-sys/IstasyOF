@@ -2,12 +2,12 @@
 
 İki parçadan oluşur:
 
-- **Kart (`IstasyOF_Goz/`)**: ESP32-S3 üzerinde çalışır. Pervanenin dönüşünü sürekli sayar, ısıtıcıyı kendi yönetir, istenince camı siler ve fotoğraf çeker. Wi-Fi ve Bluetooth hiç açılmaz.
+- **Kart (`IstasyOF_Goz/`)**: ESP32-S3 üzerinde çalışır. Pervanenin dönüşünü sürekli sayar, ok şeklindeki göstergeden rüzgârın yönünü okur, ısıtıcıyı kendi yönetir, istenince camı siler ve fotoğraf çeker. Wi-Fi ve Bluetooth hiç açılmaz.
 - **Bilgisayar (`bilgisayar/`)**: Kabloyla kartı izler, tehlikeli rüzgârda uyarır; fotoğraflardan bulutu ve yağmuru çıkarır, dosyaya yazar.
 
 35.000 TL'lik sürümün ve Mini'nin yazılımından bağımsızdır.
 
-> **Durum:** Yalnız bilgisayarda, üretilmiş görüntüler ve sanal kartla denendi. Gerçek pervane, kamera, servo, ısıtıcı ve gökyüzü ile denenmedi. Rüzgâr seviyeleri hesaba dayanır; bulut ve yağmur eşikleri tahmindir.
+> **Durum:** Yalnız bilgisayarda, üretilmiş görüntüler ve sanal kartla denendi. Gerçek pervane, yön göstergesi, kamera, servo, ısıtıcı ve gökyüzü ile denenmedi. Rüzgâr seviyeleri hesaba dayanır; bulut ve yağmur eşikleri tahmindir.
 
 ## Rüzgâr uyarısı
 
@@ -24,7 +24,16 @@ Kepçeli pervanenin altındaki mıknatıslar, pervane kolunun içindeki algılay
 - Seviye birkaç saniyede yükselir, hamle geçtikten sonra 5 dakika daha düşmez.
 - Uyarı ancak bilgisayar açıkken ve `izle` çalışırken gelir.
 - 24 saat hiç dönmezse "dönmedi" notu çıkar: buz, kir ya da kopuk kablo olabilir. Ağırlaşmış ama hâlâ dönen pervaneyi program anlayamaz.
-- Rüzgâr yönü ölçülmez. **Çanak antenin tek koruması olarak kullanma.**
+- **Çanak antenin tek koruması olarak kullanma.**
+
+## Rüzgârın yönü
+
+Okun ucu rüzgârın geldiği yöne döner. Milindeki mıknatısın açısını AS5600 algılayıcısı okur, kart yaklaşık yarım dakikanın ortalamasını alıp 8 yönden birini yazar: "kuzeybatıdan" gibi.
+
+- 1 dakikalık ortalama rüzgâr yaklaşık 16 km/sa altındaysa yön boş kalır: hafif rüzgârda ok dönmeyebilir, son baktığı yerde durur. Bu sınır hesaptır; ok daha erken dönüyorsa `ayarlar.h` içindeki `YON_EN_AZ_RUZGAR` değerini düşür.
+- Rüzgâr sürekli dönüyorsa "yönü değişken" yazar.
+- Kuzey ayarı yapılmadan yön yazılmaz.
+- Yön uyarı seviyesini değiştirmez, yalnız yanına yazılır. Gösterge bozulsa da pervane uyarısı çalışır.
 
 ## Fotoğraflı ölçüm
 
@@ -41,7 +50,7 @@ Kepçeli pervanenin altındaki mıknatıslar, pervane kolunun içindeki algılay
 2. `IstasyOF_Goz/IstasyOF_Goz.ino` dosyasını aç. Kart: **ESP32S3 Dev Module**, PSRAM: **OPI PSRAM**, Flash Size: **16MB**, Partition Scheme: **16M Flash (3MB APP/9.9MB FATFS)**.
 3. `ayarlar.h` içindeki kamera pinlerini kendi kartının belgesiyle karşılaştır, sonra yükle.
 
-`IstasyOF_Goz_tek_dosya.bin` aynı programın derlenmiş hâlidir, yalnız N16R8 kart içindir, `0x0` adresine yazılır. Karttaki silecek ayarını siler.
+`IstasyOF_Goz_tek_dosya.bin` aynı programın derlenmiş hâlidir, yalnız N16R8 kart içindir, `0x0` adresine yazılır. Karttaki silecek ve kuzey ayarını siler.
 
 ## İlk kurulum
 
@@ -57,7 +66,9 @@ python -m pip install pyserial pillow
 2. `python goz.py silecek`: sileceğin park ve son konumunu öğretir. **Önce kol takılı değilken yap.** Bu yapılmadan silecek hiç çalışmaz.
 3. `python goz.py foto`: `foto.jpg` dosyasına bak. Gökyüzü net görünmeli.
 4. `python goz.py ruzgar`: pervaneyi elinle yavaşça çevir, sayı değişmeli. Değişmiyorsa mıknatısın kutbu ya da algılayıcının yönü ters olabilir (yazılı yüzü yukarı bakmalı).
-5. `python goz.py izle`: sürekli çalışır. Ctrl+C ile durur.
+5. **Kuzey ayarı** (cihaz direğe takıldıktan sonra, iki kişiyle): biri okun ucunu kuzeye çevirip tutar, öbürü `python goz.py kuzey` yazar. Pusulayı direğe yaklaştırma, demir onu şaşırtır. Haritadan yönünü bildiğin bir tepe ya da bina daha iyidir: okun ucunu oraya çevir, `python goz.py kuzey 135` gibi derecesini yaz.
+6. Okun ucunu elle doğuya çevir, `python goz.py ruzgar` ekranında "ok ucu" 90 dolayını göstermeli. 270 gösterirse `ayarlar.h` içindeki `YON_TERS` değerini değiştir, yeniden yükle, kuzey ayarını yinele.
+7. `python goz.py izle`: sürekli çalışır. Ctrl+C ile durur.
 
 ## Pervaneyi arabayla ayarlama
 
@@ -90,6 +101,7 @@ Kart sileceğin gerçekten döndüğünü ya da sıkıştığını anlayamaz.
 ## Ölçümün sınırları
 
 - **Rüzgâr:** Yalnız seviye. Yazılan km/sa değerleri yaklaşıktır, rüzgârölçer yerine geçmez.
+- **Yön:** 8 yön. Direk, kutu ve pervane rüzgârı biraz saptırabilir.
 - **Bulut:** Yalnız gündüz. Alçak güneş ve pus sonucu bozabilir.
 - **Yağmur:** Yok, hafif, kuvvetli. Gece ölçülmez. Hızlı kayan parçalı bulut arada yanlış alarm verebilir.
 - **Gece:** Yalnız rüzgâr ölçülür.
@@ -98,7 +110,7 @@ Kart sileceğin gerçekten döndüğünü ya da sıkıştığını anlayamaz.
 
 `python goz.py komut "..."` ile ya da kartın USB portundan (115200) düz yazıyla:
 
-`durum`, `sil`, `sil zorla` (sıcaklık denetimini atlar), `servo 1500`, `silecek_ayar PARK SON`, `isitici oto`, `isitici kapali`, `hedef 30`, `yeniden`
+`durum`, `sil`, `sil zorla` (sıcaklık denetimini atlar), `servo 1500`, `silecek_ayar PARK SON`, `isitici oto`, `isitici kapali`, `hedef 30`, `kuzey 0`, `yeniden`
 
 ## Sorun olursa
 
@@ -108,6 +120,9 @@ Kart sileceğin gerçekten döndüğünü ya da sıkıştığını anlayamaz.
 | `kamera False` | Kamera şeridi, `ayarlar.h` içindeki pinler, PSRAM ayarı |
 | Pervane dönüyor ama sayı 0 | Algılayıcının yüzü mıknatısa bakmalı; mıknatısların kutbu; `PIN_PERVANE` kablosu |
 | Seviye BİLİNMİYOR, not "saçma sayı" | Algılayıcı kablosu kopuk olabilir ya da telsiz paraziti alıyordur |
+| "yön göstergesi yanıt vermiyor" | AS5600 kablosu: SDA 38, SCL 39, 3V3, GND. Karttaki SD kart yuvası boş olmalı |
+| "mıknatısı görünmüyor" | Mıknatıs algılayıcının tam ortasında ve yakınında olmalı |
+| Ok dönüyor ama açı 180 derece içinde gidip geliyor ya da hiç değişmiyor | Mıknatıs yanlış tür: AS5600 yandan kutuplu (diametrik) mıknatıs ister |
 | Yağmurda "yok" diyor | `damla_esigi` değerini 0.04 yap |
 | Yağmur yokken "hafif" diyor | `damla_esigi` 0.08 ya da `en_az_damla` 5 |
 | Mavi gökte "kapalı" diyor | `bulut_esigi` değerini 0.85 yap |
@@ -120,4 +135,4 @@ python test/calistir.py
 
 Pillow ve bir C++ derleyicisi ister (g++, clang++ ya da `python -m pip install ziglang`). Üç bölümdür: kart yazılımı sahte donanımla, ölçümler üretilmiş görüntülerle, ikisi birlikte sanal kart üzerinden (gürültülü hat dahil).
 
-23.12.2026 sonucu: 161 kontrol geçti. Gerçek rüzgâr, yağmur ve bulutla denenmedi.
+24.12.2026 sonucu: 200 kontrol geçti. Gerçek rüzgâr, yağmur ve bulutla denenmedi.

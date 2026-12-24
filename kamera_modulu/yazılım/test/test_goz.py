@@ -75,7 +75,7 @@ def ruzgar_yaz(k, v):
 
 
 def durum(**k):
-    return {"seviye": "sakin", "hamle": 5, "en_hamle": 8, "ort": 4, "durgun": 0, "ruzgar_hata": "", "cam": 25.0, "guc": 60, "isi_hata": "", "kamera": True, **k}
+    return {"seviye": "sakin", "hamle": 5, "en_hamle": 8, "ort": 4, "durgun": 0, "ruzgar_hata": "", "yon": "kuzeybati", "yon_derece": 315, "yon_anlik": 312, "yon_hata": "", "cam": 25.0, "guc": 60, "isi_hata": "", "kamera": True, **k}
 
 
 def uctan_uca(exe):
@@ -96,6 +96,7 @@ def uctan_uca(exe):
         o["durum"] = h.durum()
         s = goz.degerlendir(o, ayar, ogle)
         kontrol("uçtan uca seviye", s["seviye"] == "dikkat" and abs(s["yaklasik_hamle_kmsa"] - 45) <= 4, s)
+        kontrol("uçtan uca yön", s["yon"] == "kuzeybati" and s["yon_derece"] == 315 and "kuzeybatıdan" in goz.yazi(s), s)
         kontrol("uçtan uca bulut", s["bulut"] == "açık", s)
         kontrol("uçtan uca yağmur", s["yagmur"] in ("hafif", "kuvvetli") and s["silecek"] == "yapildi", s)
         # izle: yağmur görünce sonraki ölçümde siler, dosyaya yazar, tehlikede ses verir
@@ -146,10 +147,12 @@ def nobetci_testi():
             z[0] = ogle + timedelta(seconds=sn)
             n(durum(seviye="tehlike" if 100 <= sn < 230 else "sakin", en_hamle=70 if 100 <= sn < 230 else 10))
         kontrol("ses hemen ve dakikada bir", [(x - ogle).total_seconds() for x in ses] == [100, 160, 220], ses)
-    for d, b in ((durum(ruzgar_hata="donmuyor"), "dönmedi"), (durum(ruzgar_hata="parazit", seviye="bilinmiyor"), "güvenme"), (durum(isi_hata="ntc_kopuk"), "ısıtıcı"), (durum(kamera=False), "kamera yok")):
+    for d, b in ((durum(ruzgar_hata="donmuyor"), "dönmedi"), (durum(ruzgar_hata="parazit", seviye="bilinmiyor"), "güvenme"), (durum(isi_hata="ntc_kopuk"), "ısıtıcı"), (durum(yon=None, yon_derece=None, yon_hata="kopuk"), "kablosuna"), (durum(kamera=False), "kamera yok")):
         s = goz.degerlendir({"durum": d, "sil": "istenmedi", "foto": []}, ayar, ogle)
         kontrol(f"not: {b}", b in s["not"] and goz.yazi(s), s)
         kontrol("bilinmeyen seviyede hız yazılmaz", (s["yaklasik_hamle_kmsa"] is None) == (d["seviye"] == "bilinmiyor"))
+    kontrol("yön yoksa yazılmaz", "None" not in goz.yazi(goz.degerlendir({"durum": durum(yon=None, yon_derece=None), "sil": "istenmedi", "foto": None}, ayar, ogle)))
+    kontrol("her yönün adı var", len(goz.YON) == 9 and set(goz.YON_HATA) == {"kopuk", "miknatis_yok", "ayarsiz", "takili"})
     kontrol("her seviyenin adı var", set(goz.SEVIYE) == {"sakin", "dikkat", "tehlike", "firtina", "bilinmiyor"})
 
 

@@ -3,6 +3,7 @@
   python goz.py silecek          sileceğin iki uç konumunu ayarla (ilk kurulum)
   python goz.py foto [ad.jpg]    bir fotoğraf çek
   python goz.py ruzgar           pervaneyi canlı izle (elle çevirerek dene, arabayla ayarla)
+  python goz.py kuzey [derece]   yön göstergesini ayarla (ok ucu kuzeye ya da bilinen bir yöne bakarken)
   python goz.py olc [--sil]      bir ölçüm yap, sonucu yaz
   python goz.py izle             sürekli ölç, tehlikede uyar, günlük CSV dosyasına kaydet
   python goz.py komut "..."      karta doğrudan komut gönder
@@ -13,11 +14,16 @@ import analiz
 from hat import Hat, HatHatasi, port_ac
 
 KOK = os.path.dirname(os.path.abspath(__file__))
-SUTUN = ["zaman", "seviye", "yaklasik_hamle_kmsa", "yaklasik_ortalama_kmsa", "bulut_yuzde", "bulut", "yagmur", "damla",
+SUTUN = ["zaman", "seviye", "yaklasik_hamle_kmsa", "yaklasik_ortalama_kmsa", "yon", "yon_derece", "bulut_yuzde", "bulut", "yagmur", "damla",
          "cam_c", "isitici_yuzde", "silecek", "not"]
 SEVIYE = {"sakin": "SAKİN", "dikkat": "DİKKAT", "tehlike": "TEHLİKE", "firtina": "FIRTINA", "bilinmiyor": "BİLİNMİYOR"}
 RUZGAR_HATA = {"donmuyor": "pervane 24 saattir hiç dönmedi: buz, kir ya da kopuk kablo olabilir, bak",
                "parazit": "pervane algılayıcısından saçma sayı geliyor, seviyeye güvenme"}
+
+YON = {"kuzey": "kuzeyden", "kuzeydogu": "kuzeydoğudan", "dogu": "doğudan", "guneydogu": "güneydoğudan", "guney": "güneyden",
+       "guneybati": "güneybatıdan", "bati": "batıdan", "kuzeybati": "kuzeybatıdan", "degisken": "yönü değişken"}
+YON_HATA = {"kopuk": "yön göstergesi yanıt vermiyor: kablosuna bak", "miknatis_yok": "yön göstergesinin mıknatısı görünmüyor",
+            "ayarsiz": "yön göstergesinin kuzeyi ayarlanmadı", "takili": "yön göstergesi rüzgârda 6 saattir kıpırdamadı: buz ya da kir olabilir, bak"}
 
 
 def ayar_oku(yol):
@@ -38,6 +44,9 @@ def degerlendir(o, a, zaman):
         notlar.append(RUZGAR_HATA[d["ruzgar_hata"]])
     if d["seviye"] != "bilinmiyor":
         s.update(yaklasik_hamle_kmsa=d["en_hamle"], yaklasik_ortalama_kmsa=d["ort"])
+    s.update(yon=d["yon"], yon_derece=d["yon_derece"])
+    if d["yon_hata"]:
+        notlar.append(YON_HATA[d["yon_hata"]])
     if d["isi_hata"]:
         notlar.append("ısıtıcı: " + d["isi_hata"])
     if o["foto"] is None:
@@ -71,7 +80,7 @@ def olc(h, a, zaman, sil=False, bekle=5):
 
 def yazi(s):
     v = lambda k, b="": "-" if s[k] is None else f"{s[k]}{b}".replace(".", ",")
-    return (f"{s['zaman']}  rüzgâr {SEVIYE[s['seviye']]} (hamle yaklaşık {v('yaklasik_hamle_kmsa', ' km/sa')}) | bulut {v('bulut')} "
+    return (f"{s['zaman']}  rüzgâr {SEVIYE[s['seviye']]} (hamle yaklaşık {v('yaklasik_hamle_kmsa', ' km/sa')}{', ' + YON[s['yon']] if s['yon'] else ''}) | bulut {v('bulut')} "
             f"{v('bulut_yuzde', '%')} | yağmur {v('yagmur')} | cam {v('cam_c', ' °C')}" + (f" | {s['not']}" if s["not"] else ""))
 
 
@@ -100,15 +109,17 @@ class Nobetci:
         self.klasor, self.simdi, self.ses, self.seviye, self.son_ses = klasor, simdi, ses, "sakin", None
 
     def __call__(self, d):
-        self.bildir(d["seviye"], d["en_hamle"])
+        self.bildir(d["seviye"], d["en_hamle"], d["yon"])
 
-    def bildir(self, seviye, hamle=None):
+    def bildir(self, seviye, hamle=None, yon=None):
         z = self.simdi()
         if seviye != self.seviye:
             self.seviye, self.son_ses = seviye, None
             ek = f", hamle yaklaşık {hamle} km/sa" if hamle is not None and seviye != "bilinmiyor" else ""
+            ek += f", {YON[yon]}" if yon else ""
             print(f"{z:%Y-%m-%d %H:%M:%S}  *** RÜZGÂR {SEVIYE[seviye]}{ek} ***", flush=True)
-            csv_ekle(os.path.join(self.klasor, "UYARILAR.csv"), ["zaman", "seviye", "yaklasik_hamle_kmsa"], [f"{z:%Y-%m-%d %H:%M:%S}", seviye, hamle])
+            csv_ekle(os.path.join(self.klasor, "UYARILAR.csv"), ["zaman", "seviye", "yaklasik_hamle_kmsa", "yon"],
+                     [f"{z:%Y-%m-%d %H:%M:%S}", seviye, hamle, yon])
         tekrar = seviye in ("tehlike", "firtina") and (self.son_ses is None or z - self.son_ses >= timedelta(minutes=1))
         if tekrar or (seviye == "bilinmiyor" and self.son_ses is None):
             self.son_ses = z
@@ -190,7 +201,7 @@ def silecek_ayarla(h):
 
 
 def main(arg):
-    if not arg or arg[0] not in ("durum", "silecek", "foto", "ruzgar", "olc", "izle", "komut"):
+    if not arg or arg[0] not in ("durum", "silecek", "foto", "ruzgar", "kuzey", "olc", "izle", "komut"):
         print(__doc__)
         return 1
     a = ayar_oku(os.path.join(KOK, "ayar.json"))
@@ -212,8 +223,12 @@ def main(arg):
             while True:
                 d = h.sor("durum")
                 print(f"{datetime.now():%H:%M:%S}  son 3 sn {d['hamle']:>3} km/sa   1 dk ort. {d['ort']:>3}   5 dk en çok {d['en_hamle']:>3}   {SEVIYE[d['seviye']]}"
-                      + (f"   {d['ruzgar_hata']}" if d["ruzgar_hata"] else ""), flush=True)
+                      + f"   ok ucu {d['yon_anlik']}°" + (f" {YON[d['yon']]}" if d["yon"] else "")
+                      + "".join(f"   {x}" for x in (d["ruzgar_hata"], YON_HATA.get(d["yon_hata"])) if x), flush=True)
                 time.sleep(1)
+        elif arg[0] == "kuzey":
+            h.iste("kuzey " + (arg[1] if len(arg) > 1 else "0"))
+            print("Kaydedildi. Şimdi okun ucunu elle doğuya çevir: 'python goz.py ruzgar' 90 dolayını göstermeli. 270 gösterirse ayarlar.h içinde YON_TERS değerini değiştir, yeniden yükle, bu ayarı yinele.")
         elif arg[0] == "foto":
             o = h.olc(bekle=0)
             if not o["foto"]:

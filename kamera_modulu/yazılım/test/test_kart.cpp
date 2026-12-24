@@ -6,6 +6,8 @@
 #include "kontrol.h"
 #include "ruzgar.h"
 #include "silecek.h"
+#include "yon.h"
+#include <Wire.h>
 
 static uint32_t saat = 0;
 uint32_t sahteMs() { return saat; }
@@ -163,6 +165,65 @@ static void ruzgarTesti() {
   darbeHz = 0;
 }
 
+static void yonTesti() {
+  auto ada = [](float d, const char* a) { return !strcmp(yonAdi(d), a); };
+  KONTROL("8 yön", ada(0, "kuzey") && ada(45, "kuzeydogu") && ada(90, "dogu") && ada(135, "guneydogu") && ada(180, "guney") && ada(225, "guneybati") && ada(270, "bati") && ada(315, "kuzeybati"));
+  KONTROL("yön sınırları", ada(22.4f, "kuzey") && ada(22.6f, "kuzeydogu") && ada(337.6f, "kuzey") && ada(359.9f, "kuzey"));
+  auto cevir = [](float d) { sahteAci = fmodf((YON_TERS ? 360 - d : d) + 720, 360); };
+  sahteAS5600 = sahteMiknatis = true; kalici.erase("kuzey");
+  baslat(); darbeHz = hzBul(20); cevir(100); ilerle(70000);
+  KONTROL("kuzey ayarlanmadan yön yok", !yon.var && yon.hata == YON_AYARSIZ && var(sor("durum"), "\"yon\":null") && var(Serial1.giden, "\"yon_hata\":\"ayarsiz\""));
+  KONTROL("kuzey ayarı", var(sor("kuzey"), "tamam") && kalici.count("kuzey"));
+  ilerle(2000);
+  KONTROL("ayarlanan yer kuzeydir", yon.var && yon.anlik == 0 && var(sor("durum"), "\"yon\":\"kuzey\",\"yon_derece\":0"));
+  for (float d : {45.0f, 90.0f, 200.0f, 315.0f, 359.0f}) {
+    cevir(100 + d); ilerle(200000);
+    YAKIN("yön", yon.derece, d, 0.3);
+    YAKIN("anlık", yon.anlik, d, 1);
+  }
+  KONTROL("bilinen yönle ayar", (cevir(30), ilerle(500), var(sor("kuzey 135"), "tamam")));
+  ilerle(2000); YAKIN("ok ucu 135'te", yon.derece, 135, 0.2);
+  KONTROL("bozuk açı kabul edilmez", var(sor("kuzey 400"), "hata") && var(sor("kuzey -5"), "hata"));
+  baslat(); darbeHz = hzBul(20); ilerle(70000);
+  YAKIN("kuzey ayarı elektrik kesilince kalır", yon.derece, 135, 0.2);
+  // Kuzeyin iki yanında salınım: ortalama güney çıkmamalı
+  cevir(30); sor("kuzey");
+  for (int i = 0; i < 200; i++) { cevir(30 + (i % 2 ? 20 : -20)); ilerle(1000); }
+  KONTROL("kuzeyin iki yanında ortalama kuzey", yon.var && !yon.degisken && ada(yon.derece, "kuzey"));
+  for (int i = 0; i < 300; i++) { cevir(30 + 90 * (i % 4)); ilerle(1000); }
+  KONTROL("dört yana dönerse değişken", yon.degisken && var(sor("durum"), "\"yon\":\"degisken\",\"yon_derece\":null"));
+  darbeHz = 0; ilerle(130000);
+  KONTROL("rüzgâr yokken yön yazılmaz", !yon.var && yon.hata == YON_TAMAM && var(sor("durum"), "\"yon\":null"));
+  darbeHz = hzBul(10); ilerle(130000);
+  KONTROL("ok dönmeyebilecek kadar hafif rüzgârda yön yazılmaz", !yon.var && yon.hata == YON_TAMAM && rzg.ort > 7);
+  darbeHz = hzBul(18); ilerle(130000);
+  KONTROL("rüzgâr sınırı geçince yön yazılır", yon.var);
+  // Arızalar
+  darbeHz = hzBul(20); cevir(75); ilerle(300000);
+  kacanOkuma = 3; ilerle(1500);
+  KONTROL("birkaç okuma kaçınca yön kaybolmaz", yon.var && yon.hata == YON_TAMAM);
+  sahteAS5600 = false; ilerle(5000);
+  KONTROL("kablo kopunca", !yon.var && yon.anlik == -1 && yon.hata == YON_KOPUK && var(sor("kuzey"), "hata"));
+  KONTROL("yön kopukken pervane sayar", rzg.seviye == SEV_SAKIN && fabs(rzg.hamle - 20) < 1);
+  sahteAS5600 = true; ilerle(6000);
+  KONTROL("bağlanınca geri gelir", yon.var && ada(yon.derece, "kuzeydogu"));
+  sahteMiknatis = false; ilerle(1000);
+  KONTROL("mıknatıs yoksa", !yon.var && yon.hata == YON_MIKNATIS_YOK);
+  sahteMiknatis = true; ilerle(1000);
+  auto atla = [](uint32_t sn) { for (uint32_t i = 0; i < sn; i++) { saat += 1000; yonAdim(saat); } };
+  rzg.ort = 20; atla(YON_TAKILI_SAAT * 3600 - 60);
+  KONTROL("süre dolmadan takılı demez", yon.hata == YON_TAMAM);
+  atla(120);
+  KONTROL("rüzgârda kıpırdamazsa takılı", yon.hata == YON_TAKILI && !yon.var);
+  cevir(90); atla(2);
+  KONTROL("kıpırdayınca düzelir", yon.hata == YON_TAMAM);
+  rzg.ort = 0; atla(YON_TAKILI_SAAT * 7200);
+  KONTROL("rüzgârsızken takılı sayılmaz", yon.hata == YON_TAMAM);
+  saat = 0xFFFFFFFFu - 3000; baslat(); darbeHz = hzBul(50); ilerle(8000);
+  KONTROL("saat başa dönerken yön sürer", yon.var);
+  darbeHz = 0;
+}
+
 static void protokolTesti() {
   KONTROL("CRC örneği", crc16((const uint8_t*)"123456789", 9) == 0x29B1);
   baslat();
@@ -178,7 +239,7 @@ static void protokolTesti() {
   Serial.giden = ""; Serial.gelen = "durum\r\n"; ilerle(20);
   KONTROL("USB'de düz yazı", Serial.giden[0] == '{');
   KONTROL("bilinmeyen komut", var(sor("durumx"), "bilinmeyen"));
-  KONTROL("en uzun yanıt sığar", sor("durum").size() < 760 && Serial1.giden.back() == '\n' && var(Serial1.giden, "\"silme\""));
+  KONTROL("en uzun yanıt sığar", sor("durum").size() < 900 && Serial1.giden.back() == '\n' && var(Serial1.giden, "\"silme\""));
 }
 
 static void olcumTesti() {
@@ -229,6 +290,6 @@ static void olcumTesti() {
 }
 
 int main() {
-  isiticiTesti(); silecekTesti(); ruzgarTesti(); protokolTesti(); olcumTesti();
+  isiticiTesti(); silecekTesti(); ruzgarTesti(); yonTesti(); protokolTesti(); olcumTesti();
   return bitir("test_kart");
 }

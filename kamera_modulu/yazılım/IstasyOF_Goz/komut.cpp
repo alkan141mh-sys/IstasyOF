@@ -4,9 +4,10 @@
 #include "komut.h"
 #include "olcum.h"
 #include "ruzgar.h"
+#include "yon.h"
 
 static void yaz(Hat& h, bool cerceveli, const char* bicim, ...) {
-  char b[760];
+  char b[900];
   va_list a;
   va_start(a, bicim);
   int n = vsnprintf(b, sizeof b, bicim, a);
@@ -27,11 +28,15 @@ static long deger(const char* m, const char* ad, long yoksa) {   // "sil=1" gibi
 static void durumYaz(Hat& h, bool c) {
   char cam[12] = "null";
   if (!isnan(isi.camC)) snprintf(cam, sizeof cam, "%.1f", isi.camC);
-  yaz(h, c, "{\"surum\":\"%s\",\"sure\":%lu,\"is\":\"%s\",\"istek\":%lu,\"kamera\":%s,\"cam\":%s,\"isitici\":\"%s\",\"guc\":%d,\"hedef\":%.0f,\"isi_hata\":\"%s\",\"silecek\":\"%s\",\"park\":%u,\"son\":%u,\"silme\":%lu,\"seviye\":\"%s\",\"hamle\":%.0f,\"en_hamle\":%.0f,\"ort\":%.0f,\"durgun\":%lu,\"ruzgar_hata\":\"%s\"}",
+  char der[8] = "null", ad[16] = "null";
+  if (yon.var && !yon.degisken) snprintf(der, sizeof der, "%d", (int)(yon.derece + 0.5f) % 360);
+  if (yon.var) snprintf(ad, sizeof ad, "\"%s\"", yon.degisken ? "degisken" : yonAdi(yon.derece));
+  yaz(h, c, "{\"surum\":\"%s\",\"sure\":%lu,\"is\":\"%s\",\"istek\":%lu,\"kamera\":%s,\"cam\":%s,\"isitici\":\"%s\",\"guc\":%d,\"hedef\":%.0f,\"isi_hata\":\"%s\",\"silecek\":\"%s\",\"park\":%u,\"son\":%u,\"silme\":%lu,\"seviye\":\"%s\",\"hamle\":%.0f,\"en_hamle\":%.0f,\"ort\":%.0f,\"durgun\":%lu,\"ruzgar_hata\":\"%s\",\"yon\":%s,\"yon_derece\":%s,\"yon_anlik\":%d,\"yon_hata\":\"%s\"}",
       SURUM, (unsigned long)(millis() / 1000), olcDurumAdi(), (unsigned long)sonIstek.no, kameraVar ? "true" : "false", cam,
       isi.oto ? "oto" : "kapali", (int)(isi.guc * 100 + 0.5f), isi.hedef, isiHataAdi(isi.hata),
       !silAyar.park ? "ayarsiz" : silecekMesgul() ? "mesgul" : "hazir", silAyar.park, silAyar.son, (unsigned long)silmeSayisi,
-      seviyeAdi(rzg.seviye), rzg.hamle, rzg.enHamle, rzg.ort, (unsigned long)rzg.durgunSn, ruzgarHataAdi(rzg.hata));
+      seviyeAdi(rzg.seviye), rzg.hamle, rzg.enHamle, rzg.ort, (unsigned long)rzg.durgunSn, ruzgarHataAdi(rzg.hata),
+      ad, der, yon.anlik, yonHataAdi(yon.hata));
 }
 
 static void fotolarYaz(Hat& h, bool c) {
@@ -98,9 +103,10 @@ static void calistir(Hat& h, const char* m, bool c) {
     if (t2) isi.hedef = t;
     sonuc(t2, "5-45 arasi olmali");
   }
+  else if ((p = bas("kuzey"))) sonuc(yonKuzey(atof(p)), "algilayici okunamiyor ya da aci 0-359 degil");
   else if ((p = bas("yeniden")) && olcDurum == OLC_BOS && !silecekMesgul()) { sonuc(true, ""); h.s->flush(); delay(50); ESP.restart(); }
   else if ((p = bas("yardim")) && !c)
-    yaz(h, c, "durum | sil | servo 1500 | silecek_ayar PARK SON | isitici oto/kapali | hedef 30 | olc sil=1 bekle=5 | fotolar | yeniden");
+    yaz(h, c, "durum | sil | servo 1500 | silecek_ayar PARK SON | isitici oto/kapali | hedef 30 | kuzey | olc sil=1 bekle=5 | fotolar | yeniden");
   else sonuc(false, "bilinmeyen komut");
 }
 

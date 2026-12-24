@@ -7,6 +7,7 @@
 #include "komut.h"
 #include "olcum.h"
 #include "ruzgar.h"
+#include "yon.h"
 
 static Hat usb{&Serial, true, {}}, rs485{&Serial1, false, {}};
 
@@ -22,6 +23,7 @@ void setup() {
   silecekBaslat();
   olcumBaslat();
   ruzgarBaslat();
+  yonBaslat();
   kameraBaslat();
   // Program takılırsa 20 saniyede yeniden başlar, ısıtıcı açık kalmaz.
   esp_task_wdt_config_t w = {.timeout_ms = 20000, .idle_core_mask = 0, .trigger_panic = true};
@@ -36,6 +38,7 @@ void loop() {
   isiticiAdim(ms);
   silecekAdim(ms);
   ruzgarAdim(ms);
+  yonAdim(ms);
   olcumAdim(ms);
   kameraAdim(ms);
   hatAdim(usb);

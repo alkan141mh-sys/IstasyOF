@@ -15,6 +15,7 @@
 #include <thread>
 #include <vector>
 #include "ruzgar.h"
+#include <Wire.h>
 
 static auto t0 = std::chrono::steady_clock::now();
 uint32_t sahteMs() { return (uint32_t)(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() * 10); }
@@ -52,6 +53,7 @@ int main(int n, char** a) {
   klasor = n > 1 ? a[1] : ".";
   if (n > 2) ntcMv = atof(a[2]);
   kalici["park"] = 811; kalici["son"] = 2189;
+  kalici["kuzey"] = 0; sahteAci = 315;       // kuzeybatı
   std::mutex m; std::string gelen; std::atomic<bool> bitti{false};
   std::thread([&] { int c; while ((c = getchar()) != EOF) { std::lock_guard<std::mutex> k(m); gelen += (char)c; } bitti = true; }).detach();
   setup();

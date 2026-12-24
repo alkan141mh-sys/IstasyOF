@@ -5,7 +5,7 @@
 // ============================================================================
 #pragma once
 
-#define SURUM "2.0"
+#define SURUM "2.1"
 
 // --- 1) BAĞLANTI PİNLERİ (raporun 3. sayfasındaki şemayla aynı) -------------
 #define PIN_RS485_TX   41   // MAX485 DI
@@ -15,6 +15,8 @@
 #define PIN_NTC         1   // 3V3 - 10 kΩ - [pin] - NTC - GND
 #define PIN_SERVO      21
 #define PIN_PERVANE    47   // pervanenin mıknatıslarını gören hall algılayıcı
+#define PIN_YON_SDA    38   // yön göstergesinin AS5600 algılayıcısı. Karttaki SD kart yuvası boş kalmalı
+#define PIN_YON_SCL    39
 
 // Kamera soketi. OV2640 soketli yaygın ESP32-S3 N16R8 kartının pinleri.
 // Kendi kartının belgesiyle KARŞILAŞTIR: yanlışsa kamera açılmaz.
@@ -72,3 +74,11 @@
 #define SEVIYE_TUT_DK  5      // hamle geçince seviye bu kadar dakika daha düşmez
 #define DONMEZSE_SAAT  24     // bu kadar süre hiç dönmezse "donmuyor" uyarısı verir
 #define RUZGAR_EN_COK  200.0f // üstü parazit sayılır
+
+// --- 7) YÖN GÖSTERGESİ (OK) --------------------------------------------------
+//  Kuzey ayarı burada değil: "kuzey" komutuyla girilir.
+#define YON_TERS         0        // doğuya çevirince "bati" diyorsa 1 yap
+#define YON_I2C_HIZ      50000    // yavaş: kablo uzun, yanında telsiz var
+#define YON_ORTALAMA_SN  30       // yön yaklaşık bu kadar sürenin ortalamasıdır
+#define YON_EN_AZ_RUZGAR 16.0f    // km/sa, 1 dakikalık ortalama. Altında yön yazılmaz: ok henüz dönmüyor olabilir (hesap)
+#define YON_TAKILI_SAAT  6        // rüzgârda bu kadar süre kıpırdamazsa "takili" uyarısı
