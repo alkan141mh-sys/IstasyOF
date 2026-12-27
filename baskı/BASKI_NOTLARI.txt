@@ -1,26 +1,97 @@
-İstasyOF hava istasyonu - baskı dosyaları
+İstasyOF Mini - baskı dosyaları
 
-3MF klasörü : 256 x 256 mm tablaya (Bambu A1, P1, X1) dizilmiş, baskı ayarları içinde.
+01-07 temel cihazdır. 08-15 rüzgâr seçenekleridir, notları en alttadır; 3MF ve STEP dosyalarında yoktur.
+
+3MF klasörü : 256 x 256 mm tablaya (Bambu A1, P1, X1) dizilmiş 5 tabla, baskı ayarları içinde.
               220 mm tablada dilimleyicinin otomatik yerleştirmesini kullan; her parça tek başına sığar.
-STL klasörü : Her parça ayrı. Baskı servisine bunu ve aşağıdaki tabloyu gönder. Birim mm.
-STEP dosyası: Vidalar ve kartlar dahil bütün montaj. İncelemek ve düzenlemek içindir, basılmaz.
+              En uzun parça koldur: 204 x 122 mm. Kenarlık (brim) için yer kalması gerekir.
+STL klasörü : Her parça ayrı, baskı yönünde. Baskı servisine bunu ve aşağıdaki tabloyu gönder. Birim mm.
+STEP dosyası: Vidalar, kartlar ve örnek korkuluk dahil bütün montaj. İncelemek içindir, basılmaz.
 
-Parça                      Adet  Malzeme  Duvar  Dolgu
-01 Konsol kabuğu            1    PETG     3      %20
-02 Konsol şasisi            1    PETG     3      %20
-03 Siper panjuru            7    ASA      3      %20
-04 Siper kapağı             1    ASA      4      %30
-05 Siper tabanı             1    ASA      3      %30
-06 Sensör oturağı           4    ASA      6      %100
-07 Sensör kuşağı            4    ASA      6      %100
-08 Kutu taşıyıcısı          1    ASA      4      %40
-09 Kol tapası               2    ASA      3      %30
-10 Direk tapası             1    ASA      3      %30
+Parça                      Adet  Malzeme  Duvar  Dolgu   Yaklaşık gram (adet başı)
+01 Konsol kabuğu            1    ASA      3      %15      59
+02 Konsol şasisi            1    ASA      3      %15      68
+03 Siper panjuru            4    ASA      3      %15      25
+04 Siper kapağı             1    ASA      5      %100     57
+05 Siper tabanı             1    ASA      3      %20      28
+06 Sensör askısı            1    ASA      3      %40      11
+07 Balkon kolu              1    ASA      6      %100    309
+
+Tablalar: 01 kol + kabuk + askı, 02 kapak + panjur, 03 iki panjur, 04 panjur + taban, 05 şasi.
 
 Katman yüksekliği 0,2 mm. Destek gerekmez; parçalar dosyadaki yönleriyle basılmalı.
-Yaklaşık 260 g PETG ve 700 g ASA gerekir.
-Oturak ve kuşaklar yük taşır: %100 dolguyu düşürme, malzemeyi PLA ile değiştirme.
-STL dosyası ayar taşımaz, duvar ve dolguyu elle gir.
+Yaklaşık 625 g ASA gerekir. Kenarlık ve fire ile 750 g'ı geçmemesi beklenir; tek 1 kg'lık makara yeter.
+Hepsi tek renk basılır. Dış parçalar için beyaz veya açık renk seç: koyu renk güneşte ısınır ve ölçümü bozar.
 
-BASMADAN ÖNCE: Ekran, kart, sensör ve direk ölçüleri varsayımdır. Gerçek parçaları ölç.
-Dış ünite direğe takılmadan önce tasarımı yetkili bir kişi incelemelidir.
+ASA İÇİN
+- Kapalı kabinli yazıcı ister. Açık yazıcıda köşeler kalkar ve katmanlar zayıf yapışır.
+- Şasiye (02) ve kola (07) 5-8 mm kenarlık (brim) ekle. 3MF dosyasında kenarlık açık değildir, elle aç.
+- Baskı bitince kabini açmadan soğumasını bekle. Kokulu duman çıkarır, odayı havalandır.
+
+YÜK TAŞIYAN PARÇALAR
+- Kol (07) ve kapak (04) siperi balkonun dışında taşır: %100 dolguyu düşürme, PLA veya PETG ile değiştirme.
+- Kol yan yatarak basılır. Dik basılırsa katmanlarından kırılabilir.
+- Çatlak, katman ayrılması veya eğrilme varsa parçayı takma, yeniden bas.
+- STL dosyası ayar taşımaz, duvar ve dolguyu elle gir.
+
+TAKARKEN
+- Kol yalnız DİK dikmeye (yuvarlak 25-60 mm veya kare 25-60 mm) iki paslanmaz kelepçeyle, ya da duvara üç vidayla takılır.
+  Yatay boruya takma: kol yük altında borunun çevresinde dönebilir.
+- Kelepçe boyu (bant kolun içinden geçtiği için borudan büyüktür):
+  yuvarlak 25-40 mm: 40-60 mm kelepçe    yuvarlak 40-60 mm: 60-80 mm kelepçe
+  kare 25-30 mm    : 40-60 mm kelepçe    kare 40-50 mm    : 60-80 mm kelepçe    kare 60 mm: 70-90 mm kelepçe
+  Bant eni en çok 12 mm olsun.
+- Emniyet halatını kolu asmadan ÖNCE bağla: bir ucu halka somuna, öbür ucu korkuluğa. Kola veya kelepçeye bağlama.
+  Halat olmadan kullanma. Boşluğunu kısa tut.
+- Halka somun ve fiberli somunlar tam oturmalı. Halka somuna dişli sabitleyici sür.
+- Sensör kablosunu askının ayağına ve kola kablo bağıyla bağla, siperin altında aşağı sarkan bir damla kıvrımı bırak.
+- Kelepçeleri, somunları, halatı ve kolu ilk hafta, sonra altı ayda bir ve her fırtınadan sonra kontrol et.
+
+BASMADAN ÖNCE: Ekran, kart, sensör ve dikme ölçüleri varsayımdır. Gerçek parçaları ölç.
+Sensör kartı 15 x 12 ile 20,5 x 14,3 mm arasında olabilir; daha büyüğü askıya sığmaz.
+Dayanım sonuçları bilgisayar tahminidir, basılmış parça denenmedi.
+Dış ünite asılmadan önce tasarımı yetkili bir kişi incelemelidir. Parça düşerse aşağıdaki insanlara zarar verebilir.
+
+
+RÜZGÂR SEÇENEKLERİ (yalnız STL)
+
+Parça                          Adet  Duvar  Dolgu   Yaklaşık gram
+Hız için:
+08 Rüzgâr kolu                  1    6      %100    212  (destekle)
+09 Kepçeli pervane              1    5      %100     33  (destekle)
+10 Pervane kapağı               1    3      %100      2
+11 Kule alt tapası              1    3      %100      2
+Yön için, hıza ek (Mini'nin yön yazılımı henüz yazılmadı):
+12 Rüzgâr oku                   1    3      %100     15
+13 Ok milinin şapkası           1    3      %100      3
+14 Mıknatıs yuvası              1    4      %100      2
+15 Ok yuvasının kapağı          1    3      %100      4
+
+BASARKEN
+- Hepsi ASA. Kola (08) 5-8 mm kenarlık ekle; kol sırtüstü basılır, yönünü değiştirme, %100 dolguyu düşürme.
+- Pervane (09) ters basılır: düz üst yüzü tablada, kepçelerin altına ve içine kolay sökülen destek.
+  Katmanı ayrılmış veya çatlamış pervaneyi kullanma: hızlı dönen parça budur. Kolların köklerini zımparayla inceltme.
+- Rulman yuvası 16,1 mm'dir. Kol uzun sürer, önce küçük bir deneme parçasında rulmanı dene.
+- AS5600 kartının 23 x 23 mm olduğu varsayıldı. Kart farklıysa kolu basmadan önce modeli düzelt.
+
+PERVANEYİ TOPLARKEN
+- A3144'ü üç damarlı kablonun ucuna lehimle, kulenin altından tepedeki yuvaya it. Yazılı yüzü yukarı baksın, epoksiyle sabitle.
+  Kablo alt tapanın (11) deliğinden çıkar. Aynı delikten su da akar, tamamen doldurma.
+- M5x40 cıvatayı alttan geçir, üstten M5 somunla kola sık, dişli sabitleyici sür.
+- İki 5 x 3 mm mıknatısı göbeğin altındaki deliklere epoksiyle göm. İkisinin de güney kutbu aşağı baksın.
+- Dengele: hep aynı kepçe aşağıda duruyorsa karşı kepçenin içine azar azar epoksi damlat. Bu adımı atlama.
+- Sıra: alt rulman, iki M5 somun, üst rulman, fiberli somun. Pervane rahat dönmeli, yukarı aşağı oynamamalı.
+- Elle bir tur çevirince `pervane` komutundaki sayı 2 artmalı.
+
+OKU TOPLARKEN
+- M5x50 cıvata okun üstünden girer, şapkanın (13) içindeki M5 somunla sıkılır. Ok cıvatanın üstünde dönmemeli.
+- İki rulmanı kolun alçak başına it, mili geçir, fiberli somunu tak. Mıknatıs yuvasını (14) somunun üstüne yapıştır.
+- Mıknatıs yandan kutuplu (diametrik) olmalı. AS5600'ün yongası yukarı bakar, mıknatısla arası yaklaşık 1,5 mm'dir.
+
+DİREĞE TAKARKEN
+- Kol yalnız DİK direğe takılır (yuvarlak 20-70 mm veya kare 25-60 mm). Direğin ucu kolun yatay kısmını geçmesin, ok çarpar.
+- Yuvarlak direkte kelepçe: 25 mm: 40-60 mm    32-42 mm: 50-70 mm    48-60 mm: 60-80 mm. Bant eni en çok 12 mm.
+- Kendi emniyet halatı vardır: kolun alt ucundaki delikten geçirip direğe dola. Halat kopan bir kepçeyi ya da oku tutmaz.
+- En az 2,2 m yüksekte, çevresi açık ve altında insan durmayan bir yer seç. Dönerken elleme.
+- 160 km/sa rüzgârda kolun güvenlik katsayısı 3,06'dır (hesap, hedef 3): PAY ÇOK AZDIR. Katman ayrılması görürsen yeniden bas.
+- İlk rüzgârlı gün izle, belirgin titreşim varsa sök. Altı ayda bir ve her fırtınadan sonra kontrol et.

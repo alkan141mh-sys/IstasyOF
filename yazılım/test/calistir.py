@@ -6,9 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.stdout.reconfigure(encoding="utf-8")
 TEST = os.path.dirname(os.path.abspath(__file__))
-KAYNAK = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(TEST, "..", "IstasyOF"))
-ORTAK = ["istasyon.cpp", "hesap.cpp", "modbus.cpp"]
-TESTLER = {"test_hesap": ORTAK, "test_program": ORTAK + ["sayfalar.cpp", "cizim.cpp", "demo.cpp"]}
+KAYNAK = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(TEST, "..", "IstasyOF_Mini"))
+ORTAK = ["istasyon.cpp", "ruzgar.cpp", "hesap.cpp", "bme280.cpp"]
+TESTLER = {"test_hesap": ORTAK, "test_program": ORTAK + ["sayfalar.cpp", "cizim.cpp", "demo.cpp", "sensor.cpp", "saat.cpp"]}
 
 
 def derleyici():
